@@ -1,6 +1,7 @@
 import os
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 from openai import (
     AsyncOpenAI,
@@ -121,7 +122,7 @@ SECURITY_MODULES = [
 # 7. HEALTH CHECK
 # ==========================================
 
-@app.get("/")
+@app.get("/health")
 async def health_check():
     return {
         "status": "online",
@@ -173,7 +174,6 @@ async def chat_endpoint(request: ChatRequest):
                     "status": "success"
                 }
         except (AuthenticationError, RateLimitError, APIConnectionError, APIStatusError, Exception):
-            # در صورت بروز هر خطایی در شبکه یا کلید، برنامه کرش نکرده و به پایگاه دانش هدایت می‌شود
             pass
 
     # اولویت ۲: پاسخ تخصصی و بدون باگ از پایگاه دانش آذرخش
@@ -191,3 +191,10 @@ async def chat_endpoint(request: ChatRequest):
         "system": "Azarakhsh AI Core",
         "status": "fallback"
     }
+
+# ==========================================
+# 10. STATIC FILES & ROOT SERVING
+# ==========================================
+
+# با این دستور تمام فرانت‌اند (index.html, style.css, script.js) به صورت خودکار در صفحه اصلی بالا می‌آید
+app.mount("/", StaticFiles(directory="static", html=True), name="static")
